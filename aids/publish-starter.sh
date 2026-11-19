@@ -1,53 +1,65 @@
 #!/usr/bin/env bash
 #
-# Sync react-express-starter-app/ into the standalone GitHub template repo
-# that students use ("Use this template").
+# Publish react-express-starter-app/ to the student-facing GitHub template repo
+# as a single clean commit (replaces that repo's history).
 #
-# One-time setup:
-#   1. Create an empty repo on GitHub (e.g. cs2610-starter-app).
-#   2. git clone it somewhere outside this course repo.
-#   3. On GitHub: Settings -> General -> check "Template repository".
+# Pushing cs2610 does NOT update the template repo; run this whenever the
+# starter changes.
 #
-# Usage: ./publish-starter.sh <path-to-local-clone-of-template-repo>
+# One-time: on github.com, repo Settings -> General -> tick "Template repository".
 #
-# Commits locally; prints the push command rather than pushing.
+# Usage: ./publish-starter.sh [--allow-dirty] [remote-url]
 
 set -euo pipefail
 
+ALLOW_DIRTY=0
+if [[ "${1:-}" == "--allow-dirty" ]]; then
+  ALLOW_DIRTY=1
+  shift
+fi
+REMOTE="${1:-git@github.com:farrelledwards/cs2610-starter-app.git}"
+
 SRC="$(cd "$(dirname "$0")" && pwd)/react-express-starter-app"
-DEST="${1:-}"
 
-if [[ -z "$DEST" ]]; then
-  echo "Usage: $0 <path-to-local-clone-of-template-repo>" >&2
-  exit 1
+# Refuse to publish uncommitted work, so the commit message's sha is accurate.
+if [[ -n "$(git -C "$SRC" status --porcelain -- .)" ]]; then
+  if [[ $ALLOW_DIRTY -eq 0 ]]; then
+    echo "Error: the starter has uncommitted changes in cs2610:" >&2
+    git -C "$SRC" status --short -- . >&2
+    echo "Commit them first, or re-run with --allow-dirty." >&2
+    exit 1
+  fi
+  DIRTY_NOTE=" + uncommitted changes"
+else
+  DIRTY_NOTE=""
 fi
-if [[ ! -d "$DEST/.git" ]]; then
-  echo "Error: '$DEST' is not the root of a git repo. Clone the template repo there first." >&2
-  exit 1
-fi
-DEST="$(cd "$DEST" && pwd)"
-case "$DEST/" in
-  "$SRC"/*|"$(git -C "$SRC" rev-parse --show-toplevel)"/*)
-    echo "Error: destination must be outside the course repo." >&2
-    exit 1 ;;
-esac
+SHA="$(git -C "$SRC" rev-parse --short HEAD)"
 
-echo "==> Syncing $SRC -> $DEST"
-rsync -a --delete \
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+rsync -a \
   --exclude .git \
   --exclude node_modules \
   --exclude .env \
   --exclude client/dist \
   --exclude .DS_Store \
-  "$SRC/" "$DEST/"
+  "$SRC/" "$WORK/"
 
-cd "$DEST"
+cd "$WORK"
+git init -q -b main
 git add -A
-if git diff --cached --quiet; then
-  echo "No changes to publish."
-  exit 0
-fi
-git commit -m "Sync from course repo ($(git -C "$SRC" rev-parse --short HEAD))"
+git commit -q -m "CS2610 starter app (from cs2610@$SHA$DIRTY_NOTE)"
+
+echo "Files to publish:"
+git ls-files | sed 's/^/  /'
 echo
-echo "Committed. Review, then push with:"
-echo "  git -C \"$DEST\" push"
+read -rp "Force-push this as the only commit on $REMOTE main? [y/N]: " OK
+if [[ ! "$OK" =~ ^[Yy]$ ]]; then
+  echo "Aborted; nothing pushed."
+  exit 1
+fi
+
+git push --force "$REMOTE" main
+echo
+echo "Published $(git rev-parse --short HEAD) to $REMOTE"
