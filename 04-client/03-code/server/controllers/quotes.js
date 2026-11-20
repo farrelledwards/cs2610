@@ -13,6 +13,7 @@ router.get("/", (req, res) => {
 });
 
  router.post("/:id/likes", (req, res) => {
+     console.log(req.params.id)
    const id = Number(req.params.id);
    const quote = quotes.find((q) => q.id === id);
    if (!quote)

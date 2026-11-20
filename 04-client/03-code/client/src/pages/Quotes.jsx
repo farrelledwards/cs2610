@@ -9,7 +9,7 @@ export function Quotes() {
     <div>
       <h2>Quotes</h2>
       {quotes.map((quote) => (
-        <QuoteCard key={quote.id} text={quote.text} author={quote.author} />
+        <QuoteCard key={quote.id} id={quote.id} text={quote.text} author={quote.author} likes={quote.likes}/>
       ))}
     </div>
   );
