@@ -9,11 +9,10 @@ const quotes = [
 ];
 
 router.get("/", (req, res) => {
-  setTimeout(() => {res.json({quotes})}, 1500);
+  res.json({quotes});
 });
 
  router.post("/:id/likes", (req, res) => {
-     console.log(req.params.id)
    const id = Number(req.params.id);
    const quote = quotes.find((q) => q.id === id);
    if (!quote)

@@ -46,8 +46,8 @@
 |🟡| Nov 13 | Exam 3 | |
 |🟢| Nov 16 | Lecture | 4.4 useEffect |
 |🟢| Nov 18 | Lecture | 4.5 SPA |
-|🟢| Nov 20 | Lecture | |
-|🟢| Nov 23 | Lecture | |
+|🟢| Nov 20 | Lecture | Module 4 cleanup |
+|⚫| Nov 23 | Lecture | |
 |⚫| Nov 25-27 | Thanksgiving | |
 |🟣| Nov 30 | Lecture | 5.1 Web Sockets |
 |🟣| Dec 2 | Lecture | 5.2 LangGraph |
