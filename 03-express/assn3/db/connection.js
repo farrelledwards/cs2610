@@ -24,19 +24,6 @@ class Database {
     return result;
   }
 }
-// Connect to the database
-/*await client.connect();
-
-// Execute a SELECT query
-const result = await client.query('SELECT * FROM posts ORDER BY created_at DESC');
-
-// The result object contains a 'rows' array with the query results
-console.log(result.rows);
-// [
-//   { id: 1, title: 'First Post', content: '...', created_at: '...' },
-//   { id: 2, title: 'Second Post', content: '...', created_at: '...' }
-// ]
-*/
 
 let database = new Database();
 await database.connect();
