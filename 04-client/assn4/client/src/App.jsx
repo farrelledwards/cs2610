@@ -4,6 +4,8 @@ import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Polls from "./pages/Polls";
+import PollDetail from "./pages/PollDetail";
 
 function App() {
   const { loading } = useAuth();
@@ -18,6 +20,8 @@ function App() {
       <main className="container">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/polls" element={<Polls />} />
+          <Route path="/polls/:id" element={<PollDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
         </Routes>

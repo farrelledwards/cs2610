@@ -3,12 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My App</title>
+    <meta name="description" content="Aggie Polls: create polls and vote on them. A USU CS 2610 assignment." />
+    <meta name="theme-color" content="#0F2439" />
+    <title>Aggie Polls</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F2439'/%3E%3Crect x='7' y='17' width='4' height='8' rx='1' fill='%23ffffff'/%3E%3Crect x='14' y='11' width='4' height='14' rx='1' fill='%23F2B705'/%3E%3Crect x='21' y='7' width='4' height='18' rx='1' fill='%23ffffff'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" />
     {{#each cssFiles}}
       <link rel="stylesheet" href="/{{this}}" />
     {{/each}}
   </head>
   <body>
+    <noscript>
+      <p style="padding:2rem;text-align:center;font-family:system-ui,sans-serif">
+        Aggie Polls needs JavaScript enabled to run.
+      </p>
+    </noscript>
     <div id="root"></div>
     {{#if isDev}}
       <!-- React Refresh: required when HTML is served by backend (see Vite backend integration) -->
