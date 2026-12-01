@@ -5,47 +5,29 @@
     </div>
     <div id="kl_objectives" class="">
         <h3 style="border-color: #a4aeb5;">Project Requirements</h3>
-        <p>I am flexible about what your final project looks like, but it must <strong>demonstrate what you have learned in this course</strong>.</p>
+        <p>I am flexible about what your project looks like, but it must <strong>demonstrate what you have learned in this course</strong>.</p>
         <ul>
-            <li><strong>Course Stack</strong> &mdash; Build your project with the stack we used in class: a <strong>React</strong> single-page application on the frontend, and an <strong>Express</strong> JSON API backed by a <strong>PostgreSQL</strong> database on the backend. The server should not render your application's pages; at most, it may serve the initial HTML page that loads the SPA.</li>
-            <li><strong>Substitutions</strong> &mdash; If you use a different technology in place of one of these, you need a <strong>good reason</strong> and a <strong>direct trade-out</strong>: a tool that fills the same role (for example, Vue for React, Fastify for Express, or MySQL for PostgreSQL). Dropping a piece of the stack with nothing in its place is not a substitution.</li>
-            <li><strong>Meaningful Database Use</strong> &mdash; The database should be central to your application, not a trivial add-on.</li>
-            <li><strong>Connection to the Course</strong> &mdash; Your README must include a section explaining how your project relates to what you learned in this class: which concepts and patterns it builds on, how it extends them, and the reasoning behind any substitutions.</li>
+            <li><strong>Course Stack</strong> &mdash; A <strong>React</strong> single-page application that consumes an <strong>Express</strong> JSON API backed by <strong>PostgreSQL</strong>. The server should not render your pages; at most, it serves the initial HTML page that loads the SPA.</li>
+            <li><strong>Substitutions</strong> &mdash; Replacing part of the stack requires a <strong>good reason</strong> and a <strong>direct trade-out</strong> that fills the same role (e.g., Vue for React, Fastify for Express, MySQL for PostgreSQL). Dropping a piece with nothing in its place is not a substitution.</li>
+            <li><strong>Meaningful Database Use</strong> &mdash; The database must be central to your application, not a trivial add-on.</li>
+            <li><strong>AI Use</strong> &mdash; <strong>Heavy use of agentic AI tools is encouraged</strong> (e.g., Claude Code, Codex, Cursor's agent mode). You are still responsible for understanding and being able to explain everything you submit.</li>
         </ul>
     </div>
     <div id="kl_objectives" class="">
-        <h3 style="border-color: #a4aeb5;">What to Submit</h3>
-        <p>You may submit your project in <strong>one of two ways</strong>. Either way, it must be <strong>easy for me to run or view</strong>. If I cannot get your project running, I cannot grade it.</p>
-        <p>This submission will count for the whole group if you are working in a group. Only one group member needs to submit.</p>
-        <h4>Option 1: Hosted Submission</h4>
+        <h3 style="border-color: #a4aeb5;">README</h3>
+        <p>Include a <code>README.md</code> at the root of your project with:</p>
         <ul>
-            <li>Deploy your application and submit a link to the <strong>live site</strong> along with a link to its <strong>code repository</strong>.</li>
-            <li>Keep the site up and the repository accessible to me until grades are posted. If the repository is private, give me access.</li>
-            <li>If your application requires logging in, include a test account (username and password) in your submission.</li>
-            <li>Your repository must include a README with the information described below.</li>
+            <li>A short description of the application and instructions for running it locally.</li>
+            <li><strong>Connection to the Course</strong> &mdash; How your project builds on and extends what you learned in this class, and the reasoning behind any substitutions.</li>
+            <li><strong>AI Use</strong> &mdash; Which AI tools you used, what tasks you handed off to them, and how you checked their output.</li>
         </ul>
-        <h4>Option 2: Zip File Submission</h4>
-        <ul>
-            <li>Remove the <code>node_modules</code> folder (if you have not already), then zip up your entire project folder and upload it to Canvas.</li>
-            <li>We will run <code>npm install</code>, <code>npm run migrate</code>, <code>npm run client-dev</code>, and <code>npm run server-dev</code>, so your project must work with only those commands (after creating the database and configuring <code>.env</code>).</li>
-            <li>Include a <code>.env.example</code> file listing every environment variable your project needs.</li>
-        </ul>
-        <h4>README</h4>
-        <p>Both options require a <code>README.md</code> at the root of your project that includes:</p>
-        <ul>
-            <li>A short description of the application.</li>
-            <li>Instructions for running it locally.</li>
-            <li>The <em>Connection to the Course</em> section described above.</li>
-            <li>A short section on how you used AI (see below).</li>
-        </ul>
-        <p><span style="color: #c71f23;">IMPROPER SUBMISSIONS (E.G., BROKEN LINKS, A PROJECT THAT DOES NOT RUN WITH THE COMMANDS ABOVE, OR A MISSING README) WILL IMMEDIATELY LOSE 10%.</span></p>
     </div>
     <div class="">
-        <h3 style="border-color: #a4aeb5;">AI Use</h3>
-        <p>AI tools are allowed on this project, and <strong>heavy use of agentic AI tools is encouraged</strong> (e.g., Claude Code, Codex, Cursor's agent mode, or similar). Use them to plan, build, debug, and test your application.</p>
+        <h3 style="border-color: #a4aeb5;">What to Submit</h3>
+        <p>Submit your project in <strong>one of two ways</strong>. Either way, it must be <strong>easy for me to run or view</strong>; if I cannot run it, I cannot grade it. Only one team member submits, and the submission counts for the whole team.</p>
         <ul>
-            <li>You are still responsible for everything you submit. You should understand how your application works and be able to explain it.</li>
-            <li>In your README, include a short section describing how you used AI on the project: which tools you used, what kinds of tasks you handed off to them, and how you checked their output.</li>
+            <li><strong>Option 1: Hosted</strong> &mdash; Submit a link to the <strong>live site</strong> and a link to its <strong>code repository</strong> (give me access if it is private). Keep both available until grades are posted, and include a test login if your app requires one.</li>
+            <li><strong>Option 2: Zip File</strong> &mdash; Remove <code>node_modules</code>, then zip your entire project folder and upload it. After creating the database and configuring <code>.env</code>, we will run only <code>npm install</code>, <code>npm run migrate</code>, <code>npm run client-dev</code>, and <code>npm run server-dev</code>, so your project must work with those commands. Include a <code>.env.example</code> listing every required environment variable.</li>
         </ul>
     </div>
 </div>

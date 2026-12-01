@@ -4,88 +4,53 @@
     </div>
     <div id="kl_introduction" class="">
         <h3>Overview</h3>
-        <p>In this assignment, you will write a concise proposal for your CS 2610 final project. Your proposal should outline the core idea for your web application, the major tasks you plan to complete, how your project will satisfy the technical requirements, and what new topics or technologies you will need to learn.</p>
-        <p>The goal of this proposal is to have you think carefully about scope, feasibility, and technical depth before you start building. A strong proposal will make your implementation phase smoother and will help ensure that your project meaningfully applies the technologies we have covered in this course.</p>
-    </div>
-    <div id="kl_objectives" class="">
-        <h3 style="border-color: #a4aeb5;">Sections and Requirements</h3>
-        <p>Your written proposal should be structured into <strong>four clearly labeled sections</strong>. Use headings in your document so each section is easy to find.</p>
-        <ul>
-            <li><strong>1. Project Overview</strong> &mdash; Describe your proposed web application at a high level. Explain the problem you are solving or the experience you are creating, who the target users are, and what the core user experience will look like. This section should give a reader who has never seen your project a clear picture of what you intend to build.</li>
-            <li><strong>2. Planned Features and Tasks</strong> &mdash; Break your project down into concrete features and implementation tasks. Identify the main components of your system (e.g., React components and views, Express API endpoints, database tables and relationships) and list the major tasks you will need to complete for each. Aim for enough detail that someone could roughly estimate the amount of work from this section.</li>
-            <li><strong>3. Scope and Complexity</strong> &mdash; Explain why this project is appropriately sized for the final project. Discuss the planned scope, level of polish, and technical difficulty. Your proposal should make a clear argument that the project is substantial enough to meaningfully exercise React, Express, and a database. Because heavy use of agentic AI is encouraged on this project (see <em>AI Use</em> below), you should aim for a more ambitious scope and a higher level of polish than you would attempt writing every line by hand. If you are planning stretch goals, note which features are core (must-have) and which are optional (nice-to-have) if time permits.</li>
-            <li><strong>4. New Knowledge and Open Questions</strong> &mdash; Reflect on what you will need to learn in order to successfully complete this project. List the new topics, tools, libraries, APIs, or services you plan to research, and identify any risks or open questions you have (e.g., performance concerns, API limits, integration complexity). Also describe how you plan to use AI and agentic tools in your workflow: which tools you expect to use, what kinds of tasks you plan to hand off to them, and how you will verify that their output is correct. This section should make it clear that you have thought ahead about your learning plan and possible blockers.</li>
-        </ul>
-        <p>Your proposal should be <strong>well organized, concise, and professionally written</strong>. Use complete sentences, paragraphs, and headings. You do not need to provide detailed designs or code, but you should include enough technical detail for me to assess feasibility and alignment with the course goals.</p>
+        <p>Write a <strong>one-page proposal</strong> for your CS 2610 final project. The goal is to think through scope, feasibility, and technical depth before you start building. Be brief: bullet points and short paragraphs are fine, and you do not need detailed designs or code, just enough detail for me to judge feasibility and fit with the course.</p>
     </div>
     <div class="">
         <h3 style="border-color: #a4aeb5;">Technical Requirements</h3>
-        <p>Your final project must <strong>demonstrate what you have learned in this course</strong>. I am flexible about what your project looks like, but it should be clear how it builds on the skills and technologies we have covered. In your proposal, clearly explain how your planned application will satisfy each item below.</p>
+        <p>I am flexible about what your project looks like, but it must <strong>demonstrate what you have learned in this course</strong>.</p>
         <ul>
-            <li><strong>Course Stack</strong> &mdash; Your project should be built with the technologies we used in class:
-                <ul>
-                    <li><strong>React</strong> for the frontend, built as a <strong>single-page application (SPA)</strong> with client-side routing and no full-page reloads.</li>
-                    <li><strong>Express</strong> for the backend, exposing a JSON API that your React frontend consumes. The server should not render your application's pages; at most, it may serve the initial HTML page that loads the SPA.</li>
-                    <li><strong>PostgreSQL</strong> as your database, accessed through your Express API.</li>
-                </ul>
-            </li>
-            <li><strong>Substitutions</strong> &mdash; If you want to use a different technology in place of one of these, you need a <strong>good reason</strong> and a <strong>direct trade-out</strong>: a tool that fills the same role (for example, Vue or Svelte in place of React, Fastify or Koa in place of Express, or MySQL or SQLite in place of PostgreSQL). In your proposal, name each substitution, explain why you are making it, and explain how the concepts from class still carry over. Dropping a piece of the stack with nothing in its place is not a substitution.</li>
-            <li><strong>Meaningful Database Use</strong> &mdash; Your application must use the database in a <strong>meaningful way</strong>. Describe how your application will store, retrieve, and manage data (for example: data models, relationships, queries, migrations, or user-generated content). The database should be central to the functionality of your application, not a trivial add-on.</li>
-            <li><strong>Connection to the Course</strong> &mdash; Explain how your project relates to what you have learned in this class: which concepts, patterns, and assignments it builds on, and how it extends them.</li>
-        </ul>
-    </div>
-    <div class="">
-        <h3 style="border-color: #a4aeb5;">Submission Plan</h3>
-        <p>You will be able to submit your final project in one of two ways. Your final project must be <strong>easy for me to run or view</strong> either way. In your proposal, state which option you plan to use.</p>
-        <ul>
-            <li><strong>Hosted</strong> &mdash; Deploy your application and submit a link to the live site along with a link to its code repository.</li>
-            <li><strong>Zip File</strong> &mdash; Zip up your project and submit it like the other assignments in this course. It must run using our standard commands (<code>npm install</code>, <code>npm run migrate</code>, <code>npm run client-dev</code>, and <code>npm run server-dev</code>).</li>
+            <li><strong>Course Stack</strong> &mdash; A <strong>React</strong> single-page application (client-side routing, no full-page reloads) that consumes an <strong>Express</strong> JSON API backed by <strong>PostgreSQL</strong>. The server should not render your pages; at most, it serves the initial HTML page that loads the SPA.</li>
+            <li><strong>Substitutions</strong> &mdash; Replacing part of the stack requires a <strong>good reason</strong> and a <strong>direct trade-out</strong> that fills the same role (e.g., Vue for React, Fastify for Express, MySQL for PostgreSQL). Dropping a piece with nothing in its place is not a substitution.</li>
+            <li><strong>Meaningful Database Use</strong> &mdash; The database must be central to your application, not a trivial add-on.</li>
         </ul>
     </div>
     <div class="">
         <h3 style="border-color: #a4aeb5;">AI Use</h3>
-        <p>AI tools are allowed on this project, and <strong>heavy use of agentic AI tools is encouraged</strong> (e.g., Claude Code, Codex, Cursor's agent mode, or similar). Use them to plan, build, debug, and test your application. There is no required number of hours for this project; instead, take advantage of these tools to build something more ambitious than you could on your own.</p>
+        <p>AI is allowed, and <strong>heavy use of agentic AI tools is encouraged</strong> (e.g., Claude Code, Codex, Cursor's agent mode). There is no required number of hours; use these tools to build something more ambitious and polished than you could by hand. You are still responsible for understanding and being able to explain everything you submit.</p>
+    </div>
+    <div id="kl_objectives" class="">
+        <h3 style="border-color: #a4aeb5;">What Your Proposal Must Include</h3>
+        <p>Your proposal must <strong>fit on one page</strong> and use these <strong>four headings</strong>:</p>
+        <ol>
+            <li><strong>Project Overview</strong> &mdash; What you are building, the problem it solves, and who it is for. Include team member names, if any, and how the project builds on what you learned in this class.</li>
+            <li><strong>Planned Features and Tasks</strong> &mdash; The main features and components: React views, Express API endpoints, and database tables and relationships. Name any stack substitutions and why you are making them.</li>
+            <li><strong>Scope and Complexity</strong> &mdash; Why the project is appropriately sized for your team, given that agentic AI is encouraged. Mark which features are core and which are stretch goals. If you are on a team, say how you will divide the work.</li>
+            <li><strong>New Knowledge and Open Questions</strong> &mdash; What you will need to learn, any risks or open questions, how you plan to use AI tools (which tools, what tasks, and how you will verify their output), and whether you will submit a <strong>hosted</strong> site or a <strong>zip file</strong>.</li>
+        </ol>
+    </div>
+    <div class="">
+        <h3 style="border-color: #a4aeb5;">Final Submission Options</h3>
+        <p>Your final project must be <strong>easy for me to run or view</strong>. You will submit it in one of two ways:</p>
         <ul>
-            <li><strong>Plan for It</strong> &mdash; Your proposal may be more ambitious because of AI assistance, and your scope should reflect that. Describe your planned AI workflow in the <em>New Knowledge and Open Questions</em> section.</li>
-            <li><strong>Own Your Work</strong> &mdash; You are responsible for everything you submit. You should understand how your application works and be able to explain its architecture and code.</li>
+            <li><strong>Hosted</strong> &mdash; A link to the live site plus a link to its code repository.</li>
+            <li><strong>Zip File</strong> &mdash; Like the other assignments; it must run with <code>npm install</code>, <code>npm run migrate</code>, <code>npm run client-dev</code>, and <code>npm run server-dev</code>.</li>
         </ul>
     </div>
     <div class="">
         <h3 style="border-color: #a4aeb5;">Working in Teams</h3>
-        <p>You are allowed, but not required, to work on this final project as part of a small team. If you choose to work with others, please keep the following guidelines in mind:</p>
         <ul>
-            <li><strong>Team Size</strong> &mdash; Teams may have up to, but not more than, <strong>three</strong> people. You may also work individually if you prefer.</li>
-            <li><strong>Scope Expectations</strong> &mdash; Projects developed by teams should be larger in scope than solo projects. The overall feature set, complexity, and polish should reflect the additional person-power. When proposing your idea, make sure the planned scope is appropriate for the size of your team.</li>
-            <li><strong>Canvas Teams</strong> &mdash; If you work on a team, each team member must add themselves to the same final project team on Canvas so that I can see your group membership.</li>
-            <li><strong>Proposal Submission</strong> &mdash; Only <strong>one</strong> student on the team needs to submit the final project proposal to this assignment. Canvas will count that submission for all members of the team who are enrolled in the same team on Canvas.</li>
+            <li>Teams are optional and may have up to <strong>three</strong> people. Team projects should be larger in scope, feature set, and polish than solo projects.</li>
+            <li>Every team member must join the same final project team on Canvas. Only <strong>one</strong> member submits the proposal, and it counts for the whole team.</li>
         </ul>
     </div>
     <div class="">
-        <h3 style="border-color: #a4aeb5;">Instructions</h3>
-        <ol>
-            <li>Choose a project idea for a web application that you can realistically complete during the remaining time in the course. Make sure it is substantial enough to demonstrate what you have learned in this course, including a React single-page application backed by an Express JSON API and a PostgreSQL database.</li>
-            <li>Plan to build your application with the course stack: a <strong>React</strong> single-page application on the frontend, and an <strong>Express</strong> JSON API backed by <strong>PostgreSQL</strong> on the backend. You may use any additional libraries, tools, or services you like. If you substitute any part of the stack, identify the direct trade-out and justify it.</li>
-            <li>Plan how your application will use the database in a meaningful way, and decide whether you will submit a hosted site or a zip file.</li>
-            <li>Write your proposal as a clearly structured document with the four required sections: <em>Project Overview</em>, <em>Planned Features and Tasks</em>, <em>Scope and Complexity</em>, and <em>New Knowledge and Open Questions</em> (including your planned AI workflow). Use headings and subheadings to make each section obvious.</li>
-            <li>If you are working on a team, make sure your proposal clearly lists the names of all team members and briefly describes how you expect to divide responsibilities.</li>
-            <li>Carefully proofread your proposal for clarity, organization, and grammar. Confirm that you have explicitly addressed every technical requirement (course stack, any substitutions, meaningful database use, and connection to the course) and stated your submission plan.</li>
-            <li>If you are working on a team, make sure everyone has added themselves to the same final project team on Canvas before you submit. Only one student on the team should submit the proposal file for the group.</li>
-            <li>Export or save your proposal as a single PDF or Markdown file before submitting. Use a descriptive filename that includes your name (or your team name) and "final-project-proposal".</li>
-        </ol>
-    </div>
-    <div class="">
-        <h3 style="border-color: #a4aeb5;">Proposal Acceptance and Resubmissions</h3>
-        <p>After you submit your proposal, I will review it and either accept it or request changes.</p>
-        <ul>
-            <li><strong>Accepted Proposals</strong> &mdash; If I accept your proposal, you (and your team, if applicable) will receive full points for this assignment.</li>
-            <li><strong>Rejected Proposals</strong> &mdash; If I reject your proposal, you will initially receive a zero for this assignment. I will provide feedback explaining what needs to be changed, clarified, or expanded.</li>
-            <li><strong>Resubmissions</strong> &mdash; You may revise and resubmit your proposal based on my feedback. Once I accept your revised proposal, your score will be updated to full points.</li>
-        </ul>
-        <p>The goal of this policy is to ensure that every student or team starts the final project with a well-scoped, technically sound plan, even if that requires one or more rounds of revision.</p>
+        <h3 style="border-color: #a4aeb5;">Acceptance and Resubmissions</h3>
+        <p>I will accept your proposal or request changes. Accepted proposals receive full points. Rejected proposals initially receive a zero, along with feedback on what to change. You may revise and resubmit, and your score will be updated to full points once I accept it.</p>
     </div>
     <div id="kl_custom_block_0" class="">
         <h3 style="border-color: #a4aeb5;"><i class="fas fa-tasks" aria-hidden="true"></i> Submit</h3>
-        <p style="padding-left: 40px;">Submit your final project proposal as a single PDF or Markdown document to this Canvas assignment. Verify that your file uploads correctly and that the document includes all four required sections: Project Overview, Planned Features and Tasks, Scope and Complexity, and New Knowledge and Open Questions.</p>
+        <p style="padding-left: 40px;">Submit your one-page proposal as a single PDF or Markdown file named with your name (or team name) and "final-project-proposal". Before submitting, proofread it and confirm that it includes all four sections and covers the technical requirements.</p>
     </div>
 </div>
 <p>&nbsp;</p>
