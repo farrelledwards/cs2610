@@ -146,3 +146,35 @@ body {
   border-radius: 4px;
   margin-bottom: 1rem;
 }
+
+/* WebSocket messages */
+.status {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.status-live {
+  color: #2e8b57;
+}
+
+.status-down {
+  color: #d9534f;
+}
+
+.message-list {
+  list-style: none;
+  padding: 0;
+}
+
+.message-item {
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.message-time {
+  margin-left: 0.5rem;
+  color: #888;
+  font-size: 0.8rem;
+}
