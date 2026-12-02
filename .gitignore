@@ -6,3 +6,4 @@ slides/
 exercises/
 .idea
 .DS_Store
+.env
