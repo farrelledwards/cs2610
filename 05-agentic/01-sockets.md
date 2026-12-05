@@ -1,4 +1,9 @@
-# CS 2610 Lesson: WebSockets (50 min)
+# Lecture: WebSockets
+
+**Class:** CS 2610
+**Date:** Dec. 2, 2026
+**Modules:** 5.1
+
 
 **Goal:** Students build a simple messages page with REST, see its limitation (the page never updates unless you reload), and then upgrade it to WebSockets so a message sent by a plain `curl` call to the API appears instantly in an open browser.
 
