@@ -4,38 +4,42 @@
 **Date:** Dec. 7, 2026
 **Modules:** 5.2, 5.3, 5.4
 
-# Lab: A Notes Assistant Agent in the CS 2610 Starter App
 
-## Does it work?
+## Tools in this unit
 
-Yes, with four adaptations. I cloned `farrelledwards/cs2610-starter-app`, ran it against a real Postgres 16 database with both dev servers (Express on 3000, Vite on 5173), and drove it with a headless browser: register, open the chat page, ask the assistant to save a note, approve the action, see the result. The one thing I could not test is the real model, because I had no API key here. The model calls went to a local fake of the Anthropic API, so everything except Claude's own judgment ran for real.
+- **Socket.io**: A library for two-way, real-time messaging between the browser and the server over a WebSocket. Unlike a normal request, the server can push messages to the client at any time.
+- **LangChain**: A library with one common interface for talking to AI models (Claude, Gemini and others). It also handles messages and tool definitions, so switching providers means changing one line.
+- **LangGraph**: A library for building an AI workflow as a graph. You write nodes (steps) and edges (what runs next), and it keeps shared state between them. It can loop, branch, and pause to wait for a person.
+- **Zod**: A library for describing the shape of data in code and checking it at runtime. We use it to define the arguments each tool accepts and the state the graph carries.
+- **Claude and Gemini (the models)**: The AI services that decide what to do next. They don't run anything themselves. They ask our code to call a tool, and our code decides whether to do it.
+- **Checkpointer and `interrupt`**: LangGraph's save-and-pause feature. The graph stops before a risky action, stores its state, and resumes only after the user clicks Approve or Reject.
 
-**What students build:** a Notes Assistant at `/chat`. It can list, add, and delete the logged-in user's notes, and anything that changes data waits for the user's approval.
+Students build a **Notes Assistant** at `/chat` that lists, adds, and deletes the user's notes, next to a live list of them. Anything that changes data waits for approval.
 
-**The four adaptations the starter app needs:**
+**Four changes the starter needs:**
 
-1. **Plain JavaScript, not TypeScript.** The starter is ESM JavaScript (`"type": "module"`), so the lab runs with plain `node` and no `tsx`. All new server code lives in `server/ai/`.
-2. **`app.listen` becomes `createServer(app)`.** Socket.io must attach to the raw HTTP server. This is a small change in `server/server.js`.
-3. **Auth reuse gives `socket.request.user`, not `socket.request.session.userId`.** Lesson 5.1 describes a session object. The starter's `loadUser` middleware sets `req.user = { id, username, email }`, so the check in the lab reads `socket.request.user`. `loadUser` never rejects anyone, so the lab adds a final middleware that does.
-4. **Tools go through model functions, and the user id never comes from the model.** `CLAUDE.md` requires MVC, so tools call `server/models/notes.js` instead of writing SQL. The user id arrives through `config.configurable`, set by the server from the session cookie.
+1. **Plain JavaScript.** The starter is ESM JS, so no TypeScript or `tsx`. New server code goes in `server/ai/`.
+2. **`createServer(app)` instead of `app.listen`.** Socket.io needs the raw HTTP server.
+3. **`socket.request.user`, not `.session.userId`.** The starter's `loadUser` sets `req.user`, which differs from lesson 5.1. It never rejects, so the lab adds a middleware that does.
+4. **Tools call model functions, and the user id comes from the session.** `CLAUDE.md` requires MVC, and the model must never choose whose notes it touches.
 
-**One bug worth teaching:** my first version asked for approval once per tool call, as lesson 5.4 describes. When the model requested two writes in one turn, the first write ran twice, because the tool node restarts from the top after each resume. The lab asks once per turn instead (Step 6).
+**A bug worth teaching:** pausing once per tool call (lesson 5.4) saved a note twice when the model asked for two writes. Step 6 pauses once per turn instead.
 
-| Step | Minutes | Students build | Concept |
-| --- | --- | --- | --- |
-| 0 | 10 | Branch, installs, notes table and model | Setup |
-| 1 | 10 | Counter graph, no AI | State, nodes, edges, loops |
-| 2 | 10 | Classify-and-route workflow | LLM inside a node, `DRY_RUN` |
-| 3 | 10 | Three note tools | `tool()`, Zod, `bindTools`, session-scoped data |
-| 4 | 15 | Agent loop | Agent node, tool node, router |
-| 5 | 20 | Socket.io, session auth, React chat page | Lesson 5.1 applied to the starter |
-| 6 | 20 | Approval gate over the WebSocket | Checkpointer, `interrupt`, `Command` |
+| Step | Minutes | Students build                           | Concept                                         |
+|------|---------|------------------------------------------|-------------------------------------------------|
+| 0    | 10      | Branch, installs, notes table and model  | Setup                                           |
+| 1    | 10      | Counter graph, no AI                     | State, nodes, edges, loops                      |
+| 2    | 10      | Classify-and-route workflow              | LLM inside a node, `DRY_RUN`                    |
+| 3    | 10      | Three note tools                         | `tool()`, Zod, `bindTools`, session-scoped data |
+| 4    | 15      | Agent loop                               | Agent node, tool node, router                   |
+| 5    | 20      | Socket.io, session auth, React chat page | Lesson 5.1 applied to the starter               |
+| 6    | 20      | Approval gate over the WebSocket         | Checkpointer, `interrupt`, `Command`            |
 
-That is about 95 minutes. Steps 1 to 4 make a natural first session and Steps 5 and 6 a second.
+About 95 minutes: Steps 1 to 4 fit one session, Steps 5 and 6 another.
 
 ## Where each lesson lands in the starter app
 
-Most of what students need already exists in the starter app, which is why the lab is small. This table shows what is reused and what is new.
+What is reused and what is new:
 
 | Lesson concept | Already in the starter app | What the lab adds |
 | --- | --- | --- |
@@ -48,23 +52,46 @@ Most of what students need already exists in the starter app, which is why the l
 | State and checkpoints (5.4) | PostgreSQL pool in `server/db/connection.js` | `MemorySaver` (in memory) |
 | Thread IDs are the user boundary (5.4) | Sessions identify users | `thread_id` built from the user id and socket id |
 
-**Dev-mode detail that works without changes:** in development the page is served by Express on port 3000 and loads scripts from Vite on port 5173. The chat client calls `io()` with no URL, so it connects to the page's own origin, port 3000, and the session cookie is included. Express's dev redirect (any path containing a dot goes to Vite) does not touch `/socket.io/`, which has no dot.
+**Dev mode:** `io()` with no URL connects to Express on port 3000, where the page is served, so the session cookie is sent. Express's dev redirect (paths with a dot go to Vite) skips `/socket.io/`.
 
 ## Step 0: Setup (10 min)
 
-Students start from a working starter app (they have already run `./setup.sh`) and add one table, one model, and the new packages, so every later step has data to work with.
+Add one table, one model, and the packages.
 
 ```bash
 git checkout -b ai-assistant
-npm install @langchain/langgraph @langchain/core @langchain/anthropic zod socket.io socket.io-client
+npm install @langchain/langgraph @langchain/core @langchain/anthropic @langchain/google-genai zod socket.io socket.io-client
 ```
 
-In my test, npm installed `@langchain/langgraph` 1.7.7, `@langchain/core` 1.5.2, `@langchain/anthropic` 1.6.7, `zod` 4.6.7 and `socket.io` 4.8.4. The starter app does not list `zod` today, so it must be installed.
+Tested with `@langchain/langgraph` 1.7.7, `@langchain/core` 1.5.2, `@langchain/anthropic` 1.6.7, `zod` 4.6.7, `socket.io` 4.8.4. `zod` is not in the starter yet. @langchain/google-genai 2.3.8 (Gemini) was only checked to load, accept the tools, and switch with the env vars; no Gemini call was made. Free Gemini tiers can use your prompts for training, so use test notes only.
 
-Add the API key to `.env` (already git-ignored) and, so the next cohort knows it exists, to `.env.example` with a placeholder:
+Add the key to `.env` and a placeholder to `.env.example`:
 
 ```bash
+# Use one of these (you only need the provider you picked)
 ANTHROPIC_API_KEY=sk-ant-your-key-here
+GOOGLE_API_KEY=your-gemini-key-here
+```
+
+Create `server/ai/model.js`. It is the only file that names a provider. Set `GOOGLE_API_KEY` (free key from Google AI Studio) and it uses Gemini; otherwise Claude. Force one with `MODEL_PROVIDER=gemini` or `anthropic`. Free-tier model names change, so override with `GEMINI_MODEL` if the default is rejected.
+
+```js
+import { ChatAnthropic } from "@langchain/anthropic";
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+
+// Pick the model from MODEL_PROVIDER, or from whichever API key is set
+export function makeModel() {
+  const provider =
+    process.env.MODEL_PROVIDER ||
+    (process.env.GOOGLE_API_KEY ? "gemini" : "anthropic");
+
+  if (provider === "gemini") {
+    return new ChatGoogleGenerativeAI({
+      model: process.env.GEMINI_MODEL || "gemini-3.5-flash",
+    });
+  }
+  return new ChatAnthropic({ model: "claude-sonnet-5-5" });
+}
 ```
 
 Create `server/migrations/003_notes.sql`:
@@ -78,7 +105,7 @@ CREATE TABLE IF NOT EXISTS notes (
 );
 ```
 
-Create `server/models/notes.js`. Per `CLAUDE.md`, all SQL stays in models and every query is parameterized and scoped to a user:
+Create `server/models/notes.js`. All SQL stays in models (`CLAUDE.md`):
 
 ```js
 import pool from "../db/connection.js";
@@ -108,13 +135,13 @@ export async function deleteNote(userId, noteId) {
 }
 ```
 
-Then run `npm run migrate`, start both dev servers, open `http://localhost:3000`, and register a user. That user gets id `1` on a fresh database, and the later scripts use it.
+Run `npm run migrate`, start both dev servers, and register a user (id `1` on a fresh database).
 
-**Say this out loud:** every model call costs money. From Step 2 on, scripts that call a model can be tested for free first.
+**Say this out loud:** every model call costs money. From Step 2, `DRY_RUN` tests the wiring for free.
 
 ## Step 1: A graph with no AI (10 min)
 
-Students run a tiny state machine that loops until a counter reaches 3, which shows that LangGraph is a state machine runner and not an AI library. It needs no database, API key, or server.
+A tiny state machine that loops until a counter reaches 3. No database, key, or server needed.
 
 Create `server/ai/step1.js` and run it with `node server/ai/step1.js`:
 
@@ -149,27 +176,27 @@ Expected output: `count is 0`, `count is 1`, `count is 2`, then `{ count: 3 }`.
 
 **Point out:**
 
-- The node returns `{ count: ... }`, not the whole state. LangGraph merges the update, much like an Express handler adding a field to `req`.
-- The conditional edge is a plain function that returns the *name* of the next node, or `END`.
-- Nothing here calls a model. Any function can be a node.
+- The node returns an update (`{ count: ... }`), and LangGraph merges it into state.
+- A conditional edge is a function that returns the next node's *name*, or `END`.
+- Nothing here calls a model.
 
-**Quick exercise:** change the stop condition to 5, then add a second node `double` that runs after `increment`. Students draw the graph on paper before coding it.
+**Exercise:** stop at 5, then add a second node `double` after `increment`. Draw the graph on paper first.
 
 ## Step 2: Put an LLM in one node (10 min)
 
-Students replace the counter with a classify-and-route workflow. The graph's shape stays the same, but now a model fills in some of the boxes. The author still draws every arrow: our code reads the model's one-word answer and picks the route.
+Same graph shape, now with an LLM in some boxes. Our code reads the model's one-word answer and picks the route.
 
 Create `server/ai/step2.js`:
 
 ```js
 import "dotenv/config";
-import { ChatAnthropic } from "@langchain/anthropic";
+import { makeModel } from "./model.js";
 import { SystemMessage, HumanMessage } from "@langchain/core/messages";
 import { StateGraph, StateSchema, START, END } from "@langchain/langgraph";
 import { z } from "zod";
 
 const DRY_RUN = process.env.DRY_RUN === "true";
-const model = new ChatAnthropic({ model: "claude-sonnet-5-5" });
+const model = makeModel();
 
 const State = new StateSchema({
   message: z.string().default(""),
@@ -235,21 +262,21 @@ console.log(out.kind, "->", out.response);
 
 **Run it twice:**
 
-1. `DRY_RUN=true node server/ai/step2.js` prints the two `[DRY_RUN]` lines and a stub answer at zero cost. On Windows PowerShell, use `$env:DRY_RUN="true"; node server/ai/step2.js`.
+1. `DRY_RUN=true node server/ai/step2.js` prints two `[DRY_RUN]` lines and a stub answer, for free. On PowerShell: `$env:DRY_RUN="true"; node server/ai/step2.js`.
 2. `node server/ai/step2.js "What is the capital of France?"` should route to `smallTalk`.
 
 Run both from the project root so `dotenv` finds `.env`.
 
 **Point out:**
 
-- The model returns *text* and our code turns it into a route. The model is not driving yet.
-- `includes("notes")` is deliberately forgiving, because models sometimes add punctuation or an extra word.
+- The model returns text, and our code turns it into a route. The model is not driving yet.
+- `includes("notes")` is forgiving on purpose, since models add stray punctuation.
 
-**Quick exercise:** change the dry-run stub in `classify` to return `"chat"` and confirm the other branch runs.
+**Exercise:** make the dry-run `classify` return `"chat"` and confirm the other branch runs.
 
 ## Step 3: Tools backed by the notes model (10 min)
 
-Students define three tools that call the model functions from Step 0, then see the model *request* a tool without running it. The key design rule is that **the user id comes from the session, never from the model**.
+Three tools that call the notes model. The model only *requests* a call. **The user id comes from the session, never from the model.**
 
 Create `server/ai/tools.js`:
 
@@ -311,11 +338,11 @@ Create `server/ai/step3.js` and run it with `node server/ai/step3.js`:
 
 ```js
 import "dotenv/config";
-import { ChatAnthropic } from "@langchain/anthropic";
+import { makeModel } from "./model.js";
 import { HumanMessage } from "@langchain/core/messages";
 import { tools } from "./tools.js";
 
-const model = new ChatAnthropic({ model: "claude-sonnet-5-5" });
+const model = makeModel();
 const modelWithTools = model.bindTools(tools);
 
 // The model only REQUESTS a tool call. Nothing runs here.
@@ -325,24 +352,23 @@ const reply = await modelWithTools.invoke([
 console.log(JSON.stringify(reply.tool_calls, null, 2));
 ```
 
-Expected output: an array with one `add_note` request whose `args` hold the note text, plus a unique `id`. The note is not saved, because nothing ran the tool.
+Expected: one `add_note` request with the note text in `args`. Nothing is saved.
 
 **Point out:**
 
-- The model sees each tool's name, description, and schema. The description is the prompt engineering.
-- `add_note` takes `text` only. If a tool took `userId` as an argument, a confused or manipulated model could read or delete someone else's notes. Taking it from `config` makes that impossible.
-- The tool calls the model function and never SQL, matching the project's MVC rule.
+- The tool description is the prompt: the model picks tools by reading it.
+- If a tool took `userId` as an argument, a confused or manipulated model could touch someone else's notes. Reading it from `config` rules that out.
 
-**Quick exercise:** ask the model "What is the capital of France?" and confirm `tool_calls` is empty. Then ask "Delete note 7" and see which tool it picks.
+**Exercise:** ask "What is the capital of France?" and confirm `tool_calls` is empty.
 
 ## Step 4: Build the agent loop (15 min)
 
-Students wire the three tools into a two-node graph with a router, so the model alone decides when to call a tool and when to stop. This is what `createReactAgent` builds for you, written by hand. It also ends with a problem that Step 6 solves.
+A two-node graph plus a router: the model decides when to call a tool and when to stop. This is what LangChain's prebuilt agent does (`createReactAgent`, now `createAgent`), written by hand.
 
 Create `server/ai/agent.js`:
 
 ```js
-import { ChatAnthropic } from "@langchain/anthropic";
+import { makeModel } from "./model.js";
 import { SystemMessage, ToolMessage } from "@langchain/core/messages";
 import {
   StateGraph,
@@ -357,7 +383,7 @@ const SYSTEM_PROMPT =
   "Never guess a note id: call list_notes first. Keep answers short.";
 
 export function buildAgent(
-  model = new ChatAnthropic({ model: "claude-sonnet-5-5" })
+  model = makeModel()
 ) {
   const modelWithTools = model.bindTools(tools);
 
@@ -429,7 +455,7 @@ for (const m of result.messages) {
 }
 ```
 
-Run `node server/ai/step4.js "Save a note: buy milk"`. The trace has four messages, matching the graph:
+Run `node server/ai/step4.js "Save a note: buy milk"`. Expected trace:
 
 ```
 [human] Save a note: buy milk
@@ -440,17 +466,16 @@ Run `node server/ai/step4.js "Save a note: buy milk"`. The trace has four messag
 
 **Point out:**
 
-- `MessagesAnnotation` appends returned messages to the list instead of replacing it.
-- The edge `tools -> agent` is unconditional. The only decision point is `shouldContinue`, and the *model's output* feeds it.
-- The runner passes `{ configurable: { userId } }`. LangGraph hands that config to the tool node, which hands it to each tool. In Step 5 the server fills it in from the session cookie.
-- `buildAgent(model)` accepts a model, so tests can pass a stub and run without an API key.
-- `m.text` returns just the text of a message. With Claude, a message that requests a tool has an array for `content`, which prints badly.
+- `MessagesAnnotation` appends returned messages instead of replacing them.
+- `tools -> agent` is unconditional. The only decision is `shouldContinue`, driven by the model's output.
+- `config` carries `userId` from the runner to each tool. In Step 5 the server sets it from the session.
+- `buildAgent(model)` accepts a model, so tests can pass a stub. `m.text` gives a message's text (with Claude, `content` can be an array).
 
-**The moment to land:** run `node server/ai/step4.js "Delete note 1"`. The note disappears with no confirmation. The agent works, and it is also dangerous. Ask students what would go wrong if this were a payments app. Step 6 fixes it.
+**The moment to land:** `node server/ai/step4.js "Delete note 1"` deletes with no confirmation. Step 6 fixes that.
 
 ## Step 5: Connect the agent to the app (20 min)
 
-Students put the agent behind a WebSocket that reuses the app's own login, then chat with it from a React page. This is lesson 5.1 applied to the starter app. Everything here is new code except the `wrap()` idea from the lesson.
+Put the agent behind a WebSocket that reuses the app's login, and chat with it from React.
 
 **1. Server side: create `server/ai/socket.js`.**
 
@@ -516,7 +541,7 @@ export function attachSocket(httpServer, agent = buildAgent()) {
 }
 ```
 
-The `__interrupt__` branch and the `approval_response` handler do nothing until Step 6. Leave them in.
+The `__interrupt__` branch and `approval_response` handler stay idle until Step 6.
 
 **2. Edit `server/server.js`.** Add two imports near the top:
 
@@ -537,7 +562,33 @@ httpServer.listen(PORT, () => {
 });
 ```
 
-**3. Client side: create `client/src/socket.js`.**
+**3. Notes API.** The page needs a way to read the notes. Create `server/controllers/notes.js`:
+
+```js
+import express from "express";
+import { listNotes } from "../models/notes.js";
+import { requireAuth } from "../middleware/auth.js";
+
+const router = express.Router();
+
+// GET /api/notes: the logged-in user's notes
+router.get("/", requireAuth, async (req, res) => {
+  const notes = await listNotes(req.user.id);
+  res.json(notes);
+});
+
+export default router;
+```
+
+In `server/server.js`, add the import next to the auth one and mount it under `/api`:
+
+```js
+import notesController from "./controllers/notes.js";
+
+app.use("/api/notes", notesController);
+```
+
+**4. Client side: create `client/src/socket.js`.**
 
 ```js
 import { io } from "socket.io-client";
@@ -547,7 +598,7 @@ import { io } from "socket.io-client";
 export const socket = io({ autoConnect: false });
 ```
 
-**4. Create `client/src/pages/Chat.jsx`.**
+**5. Create `client/src/pages/Chat.jsx`.**
 
 ```jsx
 import { useEffect, useState } from "react";
@@ -560,9 +611,16 @@ function Chat() {
   const [text, setText] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [approval, setApproval] = useState(null); // { actions: [...] } or null
+  const [notes, setNotes] = useState([]);
+
+  async function loadNotes() {
+    const res = await fetch("/api/notes");
+    if (res.ok) setNotes(await res.json());
+  }
 
   useEffect(() => {
     if (!user) return;
+    loadNotes();
 
     function addMessage(from, body) {
       setMessages((prev) => [...prev, { from, text: body }]);
@@ -570,6 +628,7 @@ function Chat() {
     function onAssistant(body) {
       addMessage("assistant", body);
       setWaiting(false);
+      loadNotes(); // the assistant may have changed the notes
     }
     function onApproval(request) {
       setApproval(request);
@@ -646,6 +705,19 @@ function Chat() {
         />{" "}
         <button type="submit" disabled={waiting}>Send</button>
       </form>
+
+      <h3>Your notes</h3>
+      {notes.length === 0 ? (
+        <p>No notes yet.</p>
+      ) : (
+        <ul>
+          {notes.map((n) => (
+            <li key={n.id}>
+              #{n.id} {n.text}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -653,27 +725,34 @@ function Chat() {
 export default Chat;
 ```
 
-The approval card and its two handlers stay idle until Step 6.
+**6. Route and nav link.**
 
-**5. Add a route and a nav link.** In `client/src/App.jsx`, add `import Chat from "./pages/Chat";` with the other page imports and `<Route path="/chat" element={<Chat />} />` inside `<Routes>`. In `client/src/components/Navbar.jsx`, add `<Link to="/chat">Assistant</Link>` after the Home link.
+```jsx
+// client/src/App.jsx: add the import, and the route inside <Routes>
+import Chat from "./pages/Chat";
+<Route path="/chat" element={<Chat />} />
 
-**Try it.** Restart `npm run server-dev` (it picks up the new files), keep `npm run client-dev` running, log in at `http://localhost:3000`, click Assistant, and send "Save a note: buy milk" and then "List my notes".
+// client/src/components/Navbar.jsx: add after the Home link
+<Link to="/chat">Assistant</Link>
+```
+
+**Try it.** Log in at `http://localhost:3000`, click Assistant, and send "Save a note: buy milk", then "List my notes". The "Your notes" list under the form should match what the assistant says.
 
 **Point out:**
 
-- `wrap(loadUser)` works because `socket.request` is the real HTTP request from the handshake, so `loadUser` reads `req.cookies.session_id` exactly as it does for a page request. No auth code was rewritten.
-- `loadUser` only *loads* a user and never rejects, so the third middleware does the rejecting. Without it, anonymous visitors could connect.
-- `autoConnect: false` matters. A socket created at page load would connect before login, be rejected, and not retry. Connecting inside the effect, once `useRequireUser` returns a user, avoids that.
-- `thread_id` includes `socket.id`, so each connection is its own conversation, and two browser tabs do not share state.
-- `userId` in `config` comes from the server-side session. The browser never sends it.
+- `wrap(loadUser)` works because `socket.request` is the real handshake request, so `loadUser` reads the cookie as usual.
+- `loadUser` never rejects, so the third middleware does.
+- `autoConnect: false` matters: a socket created at page load connects before login, is rejected, and does not retry.
+- `thread_id` includes `socket.id`, so each connection is its own conversation.
+- `userId` comes from the server-side session, never from the browser.
 
-**Quick exercise:** open the Network tab, filter by WS, and watch the `user_message` and `assistant_message` frames. Then log out in another tab and try to open `/chat`.
+**Exercise:** watch the `user_message` and `assistant_message` frames in the Network tab (filter by WS). Then log out in another tab and open `/chat`.
 
 ## Step 6: Ask the human before changing data (20 min)
 
-Students make three small edits to `server/ai/agent.js`, and the approval card in the chat page comes alive. Everything else, including `socket.js` and `Chat.jsx`, is already written. The pause travels over the WebSocket: the server emits `approval_request`, the browser shows a card, and the click comes back as `approval_response`.
+Three edits to `server/ai/agent.js`. `socket.js` and `Chat.jsx` already handle the pause: the server emits `approval_request`, the browser shows a card, and the click returns as `approval_response`.
 
-**Edit 1: import the new pieces.** In the `@langchain/langgraph` import add `MemorySaver` and `interrupt`, and import `NEEDS_APPROVAL` from the tools file:
+**Edit 1: imports.**
 
 ```js
 import {
@@ -726,45 +805,38 @@ import { tools, toolsByName, NEEDS_APPROVAL } from "./tools.js";
     .compile({ checkpointer: new MemorySaver() });
 ```
 
-The agent now needs a `thread_id`, which `socket.js` already supplies. This also means the Step 4 runner needs one to keep working: add `thread_id: "cli"` next to `userId` in its `configurable` object.
+The agent now needs a `thread_id`, which `socket.js` supplies. In the Step 4 runner, add `thread_id: "cli"` next to `userId`.
 
-**Try it.** Restart the server, open `/chat`, and send these in order:
+**Try it.** Restart the server, open `/chat`, and send, in order:
 
-1. "List my notes" runs immediately, because reading needs no approval.
-2. "Save a note: buy milk" shows the approval card. Click Approve and the note is saved.
-3. "Delete note 1" shows the card. Click Reject, then "List my notes" and confirm the note is still there.
-4. "Save two notes: eggs and bread" shows **one** card listing both actions, if Claude requests both in one turn, which it usually does.
+1. "List my notes" runs immediately, because reads need no approval.
+2. "Save a note: buy milk" shows the approval card. Approve it.
+3. "Delete note 1", then Reject. "List my notes" still shows it.
+4. "Save two notes: eggs and bread" shows one card listing both actions, if Claude requests both in one turn.
 
 **Point out:**
 
-- `interrupt()` suspends the graph and surfaces its payload as `__interrupt__` on the result. `socket.js` forwards that payload to the browser.
-- Resuming uses `new Command({ resume: true })` on the same `thread_id`. The same `interrupt()` call then *returns* `true`, like an `await` that waited for a person.
-- A rejected tool still produces a `ToolMessage`, so the model sees a result for every request and can respond sensibly.
-- Only the tools in `NEEDS_APPROVAL` pause. Reads flow straight through, so the assistant stays usable.
+- `interrupt()` suspends the graph and surfaces its payload as `__interrupt__`. Resuming with `new Command({ resume: true })` on the same `thread_id` makes that call *return* `true`.
+- A rejected tool still gets a `ToolMessage`, so the model sees a result for every request.
+- Only tools in `NEEDS_APPROVAL` pause, so reads stay fast.
 
-**Demo the gotcha, because it is real.** Lesson 5.4 says code above an `interrupt` re-runs on resume. My first version of this step paused once *per tool call* inside the loop and ran each tool right after its approval. When the model requested two saves in one turn, the first note was saved twice, because the second pause restarted the node and replayed the first approved call. Have students try the per-call version, ask for two notes, and run `SELECT * FROM notes`. The fix, shown above, is one pause per turn with no side effects before it.
+**The gotcha, live.** A node re-runs from the top on resume. Swap in the per-call demo version (Instructor notes), ask for two notes, and run `SELECT * FROM notes`: the first note is saved twice.
 
-**Quick exercise:** make `list_notes` need approval too and notice how quickly the assistant becomes tiresome. Then discuss where the line belongs.
+**Exercise:** require approval for `list_notes` too, and discuss where the line belongs.
 
 ## Instructor notes
 
-**What I tested.** I ran the lab against a copy of the starter app with PostgreSQL 16, using the package versions listed in Step 0. Because I had no API key, a small local server impersonated Anthropic's `/v1/messages` endpoint and returned scripted tool calls. `ChatAnthropic` sent real requests to it.
+**What I tested.** A copy of the starter app on PostgreSQL 16, with a local fake of Anthropic's `/v1/messages` endpoint returning scripted tool calls (no API key was available).
 
 | Checked | Result |
 | --- | --- |
-| Steps 1 and 2 (`DRY_RUN`) | Run and print the expected output |
-| Step 3, tool schemas sent to the API | Pass: three tools offered, `add_note` request parsed into `tool_calls` |
-| Step 4 agent loop, including an unapproved delete | Pass: four-message trace, and the delete runs with no confirmation |
-| Step 5 sockets: anonymous connection | Rejected with "Not logged in" |
-| Step 5 sockets: logged-in connection | Pass: session cookie accepted through `wrap(loadUser)` |
-| Step 6 approve, reject, and two writes in one turn | Pass: one card, each note saved once, rejected writes change nothing |
-| Browser run (headless Chromium, Express plus Vite dev servers) | Register, open `/chat`, approval card appears, Approve saves the note, no console errors |
-| `npx vite build client` | Builds cleanly |
+| Steps 1 and 2 (`DRY_RUN`) | Pass |
+| Steps 3 and 4: tool schemas, agent loop | Pass; the unapproved delete runs |
+| Step 5: sockets | Anonymous rejected, logged-in accepted |
+| Step 6: approve, reject, two writes in one turn | Pass; each note saved once |
+| Headless browser run, `vite build` | Pass, no console errors |
 
-**What I could not test.** Treat these as risks to check once before class:
-
-- **Real Claude behavior.** Whether it calls `list_notes` before deleting, requests two writes in one turn, and answers the classifier with one word. The prompts are written for this, but run them yourself.
-- **Production mode** (`NODE_ENV=production`), Windows, and the Postgres checkpointer extension.
+**Not tested:** real Claude behavior (does it call `list_notes` before deleting, batch two writes, classify in one word), production mode, Windows.
 
 **Common problems:**
 
@@ -778,7 +850,7 @@ The agent now needs a `thread_id`, which `socket.js` already supplies. This also
 | Approval card never appears | `NEEDS_APPROVAL` does not include the tool, or the server was not restarted |
 | Same note saved twice | Side effect placed above an `interrupt` (see the demo below) |
 
-**Demo version of the double-save bug.** For the live demo, swap this loop into `toolNode`. It pauses once per tool call and runs each tool right after its approval. Ask for two notes, then run `SELECT * FROM notes`:
+**Demo version of the double-save bug.** Swap this loop into `toolNode`, ask for two notes, then run `SELECT * FROM notes`. The first note appears twice:
 
 ```js
     for (const call of calls) {
@@ -794,21 +866,18 @@ The agent now needs a `thread_id`, which `socket.js` already supplies. This also
     }
 ```
 
-In my test the first note appeared twice. The node restarts from the top on every resume, so the first call's tool ran again after the second approval.
-
 **Discussion questions:**
 
-1. The model chooses which tool to call and with what arguments. What is the model *not* allowed to choose, and where in the code is that enforced?
-2. Authentication happens once, when the socket connects. If a user logs out in another tab, what happens to a connection that is already open? How would you fix it?
-3. `MemorySaver` loses everything when the server restarts. What happens to a user who was waiting on an approval card?
-4. Which tools should need approval in a real product? What does a good approval prompt show the user?
-5. Claude Code could write most of this lab from a prompt. What would you still need to know to review what it wrote?
+1. What is the model *not* allowed to choose, and where is that enforced?
+2. Auth happens once, at connect. What happens to an open socket after the user logs out elsewhere?
+3. `MemorySaver` loses state on restart. What happens to a user waiting on an approval card?
+4. Which tools should need approval in a real product, and what should the approval prompt show?
 
 **Extensions:**
 
-- Swap `MemorySaver` for a Postgres checkpointer that uses the app's existing database, so approvals survive restarts. Check LangChain's current docs for the package name.
-- Use one thread per user instead of per connection, and handle a reconnect while an approval is pending.
-- Stream the model's reply token by token with `agent.stream`.
-- Ask Claude Code to implement Steps 5 and 6 from a one-paragraph prompt, then compare its result with this lab, using `CLAUDE.md` as the checklist.
+- A Postgres checkpointer on the app's database, so approvals survive restarts (check LangChain's docs for the package).
+- One thread per user, handling a reconnect with an approval pending.
+- Stream replies with `agent.stream`.
+- Ask Claude Code to build Steps 5 and 6 from a paragraph, then compare using `CLAUDE.md` as the checklist.
 
-**Version note.** LangChain and LangGraph release often. Pin the versions you test with in `package.json` before handing students the lab.
+**Pin the versions** you tested in `package.json` before handing out the lab.
