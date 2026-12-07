@@ -6,8 +6,12 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { create } from "express-handlebars";
 import { loadUser } from "./middleware/auth.js";
+import { createServer } from "http";
+import { attachSocket } from "./ai/socket.js";
 
 import authController from "./controllers/auth.js";
+import notesController from "./controllers/notes.js";
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,6 +33,7 @@ app.use(loadUser);
 
 // API Routes
 app.use("/api/auth", authController);
+app.use("/api/notes", notesController);
 
 // Serve the React app
 if (process.env.NODE_ENV === "production") {
@@ -66,6 +71,11 @@ if (process.env.NODE_ENV === "production") {
   });
 }
 
-app.listen(PORT, () => {
+
+// Socket.io needs the raw HTTP server that Express runs on
+const httpServer = createServer(app);
+attachSocket(httpServer);
+
+httpServer.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
